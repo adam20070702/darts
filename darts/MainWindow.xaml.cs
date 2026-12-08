@@ -79,9 +79,26 @@ namespace darts
             }
         }
 
-        private void Torles_Click(object sender, RoutedEventArgs e)
+        private async void Torles_Click(object sender, RoutedEventArgs e)
         {
-
+            if (datagrid.SelectedItem is Player p)
+            {
+                var response = await client.DeleteAsync($"{url}{p.id}");
+                if (response.IsSuccessStatusCode)
+                {
+                    kep.Source = null;
+                    nev.Content = "";
+                    await LoadPlayers();
+                }
+                else
+                {
+                    MessageBox.Show($"Hiba a törléskor: {response.StatusCode}");
+                }
+            }
+            else
+            {
+                MessageBox.Show("Előbb válassz ki egy játékost a táblázatból!");
+            }
         }
 
         private void Modositas_Click(object sender, RoutedEventArgs e)
