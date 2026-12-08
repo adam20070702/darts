@@ -14,7 +14,7 @@
         <StackPanel Grid.Column="0">
             <Image x:Name="kep" Height="200" Width="200"/>
             <Label x:Name="nev" Content="" />
-            <Button x:Name="ujjatekos" Content="Új játékos" Click="UjJatekos_Click"/>
+            <Button x:Name="ujjatekos" Content="Hozzáadás" Click="UjJatekos_Click"/>
             <Button x:Name="torles" Content="Játékos törlése" Click="Torles_Click"/>
             <Button x:Name="modositas" Content="Módosítás" Click="Modositas_Click"/>
         </StackPanel>

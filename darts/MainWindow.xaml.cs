@@ -56,9 +56,27 @@ namespace darts
         }
         }
 
-        private void UjJatekos_Click(object sender, RoutedEventArgs e)
+        private async void UjJatekos_Click(object sender, RoutedEventArgs e)
         {
+            Player player = new Player
+            {
+                id = 0,
+                name = "Tim Sweeney",
+                birth_date = "1970-12-21",
+                world_ch_won = 0,
+                profile_url = "https://duckduckgo.com/i/16d03c939d190e34.jpg",
+                image_url = "https://duckduckgo.com/i/16d03c939d190e34.jpg"
+            };
 
+            var response = await client.PostAsJsonAsync(url, player);
+            if (response.IsSuccessStatusCode)
+            {
+                await LoadPlayers();
+            }
+            else
+            {
+                MessageBox.Show($"Hiba: {response.StatusCode}");
+            }
         }
 
         private void Torles_Click(object sender, RoutedEventArgs e)
