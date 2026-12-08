@@ -5,11 +5,16 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:darts"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Darts" Height="800" Width="800">
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="200" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0">
+            <Image x:Name="kep" Height="200" Width="200"/>
+        </StackPanel>
+        <DataGrid x:Name="datagrid" Grid.Column="1" >
+        </DataGrid>
     </Grid>
 </Window>
