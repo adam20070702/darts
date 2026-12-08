@@ -1,26 +1,16 @@
-﻿using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+﻿using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 
 namespace darts
 {
     public class Player
     {
-//        id	1
-//name	"Phil Taylor"
-//birth_date	"1960-08-10"
-//world_ch_won	16
-//profile_url	"https://hu.wikipedia.org/wiki/Phil_Taylor_(dartsj%C3%A1t%C3%A9kos)"
-//image_url	"https://www.sulla.hu/Phil_Taylor.jpg"
         public int id { get; set; }
         public string name { get; set; }
         public string birth_date { get; set; }
@@ -28,44 +18,62 @@ namespace darts
         public string profile_url { get; set; }
         public string image_url { get; set; }
     }
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
+
     public partial class MainWindow : Window
     {
         private static readonly HttpClient client = new HttpClient();
-        private readonly string url = "http://darts.sulla.hu/darts/";    
+        private readonly string url = "http://darts.sulla.hu/darts/";
+
         public MainWindow()
         {
             InitializeComponent();
             LoadPlayers();
         }
+
         private async Task LoadPlayers()
         {
             List<Player> jatekosok = await client.GetFromJsonAsync<List<Player>>(url);
             datagrid.ItemsSource = jatekosok;
-
         }
+
         public void kivalasztas(object sender, SelectionChangedEventArgs e)
         {
-            if (datagrid.SelectedItem is Player)
-            { 
-                Player p = datagrid.SelectedItem as Player;
-                kep.Source = new BitmapImage(new Uri(p.image_url));
+            if (datagrid.SelectedItem is Player p)
+            {
                 nev.Content = p.name;
-        }
+                txtName.Text = p.name;
+                txtBirthDate.Text = p.birth_date;
+                txtWorldCh.Text = p.world_ch_won.ToString();
+                txtProfileUrl.Text = p.profile_url;
+                txtImageUrl.Text = p.image_url;
+
+                try
+                {
+                    kep.Source = new BitmapImage(new Uri(p.image_url));
+                }
+                catch
+                {
+                    kep.Source = null;
+                }
+            }
         }
 
         private async void UjJatekos_Click(object sender, RoutedEventArgs e)
         {
+            if (!int.TryParse(txtWorldCh.Text, out int vbCimek))
+            {
+                MessageBox.Show("A világbajnoki címek száma csak egész szám lehet!");
+                return;
+            }
+
             Player player = new Player
             {
                 id = 0,
-                name = "Tim Sweeney",
-                birth_date = "1970-12-21",
-                world_ch_won = 0,
-                profile_url = "https://duckduckgo.com/i/16d03c939d190e34.jpg",
-                image_url = "https://duckduckgo.com/i/16d03c939d190e34.jpg"
+                name = txtName.Text,
+                birth_date = txtBirthDate.Text,
+                world_ch_won = vbCimek,
+                profile_url = txtProfileUrl.Text,
+                image_url = txtImageUrl.Text
             };
 
             var response = await client.PostAsJsonAsync(url, player);
@@ -75,7 +83,43 @@ namespace darts
             }
             else
             {
-                MessageBox.Show($"Hiba: {response.StatusCode}");
+                MessageBox.Show($"Hiba a létrehozáskor: {response.StatusCode}");
+            }
+        }
+
+        private async void Modositas_Click(object sender, RoutedEventArgs e)
+        {
+            if (datagrid.SelectedItem is Player p)
+            {
+                if (!int.TryParse(txtWorldCh.Text, out int vbCimek))
+                {
+                    MessageBox.Show("A világbajnoki címek száma csak egész szám lehet!");
+                    return;
+                }
+
+                Player modositott = new Player
+                {
+                    id = p.id,
+                    name = txtName.Text,
+                    birth_date = txtBirthDate.Text,
+                    world_ch_won = vbCimek,
+                    profile_url = txtProfileUrl.Text,
+                    image_url = txtImageUrl.Text
+                };
+
+                var response = await client.PutAsJsonAsync($"{url}{p.id}", modositott);
+                if (response.IsSuccessStatusCode)
+                {
+                    await LoadPlayers();
+                }
+                else
+                {
+                    MessageBox.Show($"Hiba a módosításkor: {response.StatusCode}");
+                }
+            }
+            else
+            {
+                MessageBox.Show("Előbb válassz ki egy játékost a táblázatból!");
             }
         }
 
@@ -88,6 +132,11 @@ namespace darts
                 {
                     kep.Source = null;
                     nev.Content = "";
+                    txtName.Clear();
+                    txtBirthDate.Clear();
+                    txtWorldCh.Clear();
+                    txtProfileUrl.Clear();
+                    txtImageUrl.Clear();
                     await LoadPlayers();
                 }
                 else
@@ -99,11 +148,6 @@ namespace darts
             {
                 MessageBox.Show("Előbb válassz ki egy játékost a táblázatból!");
             }
-        }
-
-        private void Modositas_Click(object sender, RoutedEventArgs e)
-        {
-
         }
     }
 }
