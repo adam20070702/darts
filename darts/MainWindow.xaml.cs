@@ -52,8 +52,23 @@ namespace darts
             { 
                 Player p = datagrid.SelectedItem as Player;
                 kep.Source = new BitmapImage(new Uri(p.image_url));
-                
-            }
+                nev.Content = p.name;
+        }
+        }
+
+        private void UjJatekos_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void Torles_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void Modositas_Click(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }
